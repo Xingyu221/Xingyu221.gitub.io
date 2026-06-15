@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>車車與公主遊戲樂園</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+	font-family: 'Segoe UI', 'Comic Sans MS', sans-serif;
+	background: linear-gradient(135deg, #fce4ec, #f3e5f5, #e8eaf6);
+	min-height: 100vh; overflow-x: hidden; user-select: none;
+}
+.screen { display:none; width:100%; min-height:100vh; padding:20px; }
+.screen.active { display:flex; flex-direction:column; align-items:center; }
+
+/* ========== HOMEPAGE ========== */
+.home { justify-content:flex-start; gap:18px; padding-top:3vh; }
+.home-title {
+	font-size:2.6em; color:#6a1b9a; text-shadow:2px 2px 4px rgba(0,0,0,0.1);
+	text-align:center; line-height:1.2;
+}
+.home-sub { font-size:1.15em; color:#7b1fa2; text-align:center; margin-bottom:5px; }
+
+/* ★ 心得區 - 超大文字 */
+.reflection-box {
+	width:100%; max-width:520px;
+	background: linear-gradient(135deg, #fff9c4, #fff176);
+	border-radius:24px; padding:22px 20px;
+	box-shadow: 0 6px 25px rgba(255,193,7,0.3);
+	text-align:center; margin:8px 0;
+	border:3px solid #ffd54f;
+}
+.reflection-box .label {
+	font-size:1.3em; color:#e65100; font-weight:bold; margin-bottom:8px;
+}
+.reflection-box .text {
+	font-size:2.2em; color:#bf360c; font-weight:bold; line-height:1.4;
+}
+.reflection-box .text .highlight {
+	background:linear-gradient(135deg,#ff6f00,#e65100);
+	color:white; padding:2px 12px; border-radius:12px; display:inline-block;
+}
+
+.producer-box {
+	font-size:1.5em; color:#4a148c; font-weight:bold; text-align:center;
+	background:rgba(255,255,255,0.7); border-radius:16px; padding:12px 24px;
+	width:100%; max-width:400px; box-shadow:0 2px 12px rgba(0,0,0,0.08);
+}
+
+/* Menu buttons */
+.menu-btns { display:flex; flex-direction:column; gap:16px; width:100%; max-width:420px; }
+.menu-btn {
+	display:flex; align-items:center; gap:16px; padding:20px 24px;
+	border:none; border-radius:20px; font-size:1.3em; font-weight:bold;
+	cursor:pointer; transition:transform 0.2s, box-shadow 0.2s;
+	color:white; box-shadow:0 5px 18px rgba(0,0,0,0.15);
+}
+.menu-btn:active { transform:scale(0.96); }
+.menu-btn .emoji { font-size:1.8em; }
+.menu-btn .txt { text-align:left; }
+.menu-btn .desc { font-size:0.55em; opacity:0.9; font-weight:normal; display:block; margin-top:2px; }
+.btn-pink { background:linear-gradient(135deg,#e91e63,#ad1457); }
+.btn-purple { background:linear-gradient(135deg,#9c27b0,#6a1b9a); }
+.btn-blue { background:linear-gradient(135deg,#3f51b5,#1a237e); }
+.btn-orange { background:linear-gradient(135deg,#ff9800,#e65100); }
+
+/* ========== TOP BAR ========== */
+.top-bar {
+	width:100%; max-width:600px; display:flex; justify-content:space-between;
+	align-items:center; padding:8px 0; margin-bottom:8px;
+}
+.back-btn {
+	background:rgba(255,255,255,0.85); border:none; border-radius:25px;
+	padding:8px 18px; font-size:1.1em; font-weight:bold; color:#6a1b9a;
+	cursor:pointer; box-shadow:0 2px 10px rgba(0,0,0,0.1);
+	transition:transform 0.15s; white-space:nowrap;
+}
+.back-btn:active { transform:scale(0.9); }
+.game-title { font-size:1.4em; font-weight:bold; color:#4a148c; text-align:center; }
+.score-display {
+	background:rgba(255,255,255,0.7); border-radius:15px;
+	padding:6px 14px; font-size:1em; font-weight:bold; color:#e91e63;
+	box-shadow:0 2px 10px rgba(0,0,0,0.1); min-width:55px; text-align:center;
+}
+.help-btn {
+	background:rgba(255,255,255,0.85); border:none; border-radius:50%;
+	width:42px; height:42px; font-size:1.2em; cursor:pointer;
+	box-shadow:0 2px 10px rgba(0,0,0,0.1); transition:transform 0.15s;
+	display:flex; align-items:center; justify-content:center;
+}
+.help-btn:active { transform:scale(0.9); }
+
+/* ========== PRINCESS GUIDE ========== */
+.guide {
+	display:flex; align-items:center; gap:10px;
+	background:rgba(255,255,255,0.8); border-radius:20px;
+	padding:10px 16px; margin:4px 0 12px;
+	box-shadow:0 3px 15px rgba(0,0,0,0.08); width:100%; max-width:500px;
+}
+.guide .icon { font-size:2.2em; }
+.guide .speech {
+	font-size:1.1em; color:#333; line-height:1.4;
+	background:#fff; border-radius:12px; padding:8px 14px; flex:1;
+}
+
+/* ========== GAME AREA ========== */
+.game-area { width:100%; max-width:600px; flex:1; display:flex; flex-direction:column; align-items:center; }
+
+/* ========== GAME 1: MEMORY ========== */
+.mem-grid {
+	display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+	width:100%; max-width:380px; margin:8px 0;
+}
+.mem-card {
+	aspect-ratio:1; border-radius:14px; cursor:pointer;
+	background:linear-gradient(135deg,#ce93d8,#ab47bc);
+	display:flex; align-items:center; justify-content:center;
+	font-size:2.5em; box-shadow:0 4px 12px rgba(0,0,0,0.15);
+	transition:transform 0.3s, box-shadow 0.3s;
+}
+.mem-card.flipped { background:white; transform:rotateY(360deg); }
+.mem-card.matched {
+	background:#c8e6c9; opacity:0.75; transform:scale(0.95); cursor:default;
+	box-shadow:0 0 20px rgba(76,175,80,0.3);
+}
+.mem-card:active:not(.flipped):not(.matched) { transform:scale(0.95); }
+.card-emoji { display:none; }
+.mem-card.flipped .card-emoji { display:block; }
+
+/* ========== GAME 2: COUNTING ========== */
+.count-grid {
+	display:flex; flex-wrap:wrap; justify-content:center; gap:10px;
+	margin:8px 0; max-width:420px;
+}
+.count-item {
+	font-size:3em; cursor:pointer; transition:transform 0.2s;
+	width:76px; height:76px; display:flex; align-items:center;
+	justify-content:center; border-radius:16px;
+	background:rgba(255,255,255,0.7); box-shadow:0 3px 12px rgba(0,0,0,0.1);
+}
+.count-item:active { transform:scale(0.9); }
+.count-item.ticked {
+	background:#fff9c4; transform:scale(1.05); box-shadow:0 0 20px rgba(255,215,0,0.4);
+	border:3px solid #ffc107;
+}
+.count-opts {
+	display:flex; gap:12px; flex-wrap:wrap; justify-content:center;
+	margin:12px 0;
+}
+.count-opt {
+	width:60px; height:60px; border-radius:50%; border:3px solid #ce93d8;
+	background:white; font-size:1.8em; font-weight:bold; color:#6a1b9a;
+	cursor:pointer; transition:0.15s; box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+.count-opt:active { transform:scale(0.9); }
+.count-opt.right { background:#c8e6c9; border-color:#4caf50; }
+.count-opt.wrong { background:#ffcdd2; border-color:#f44336; animation:shk 0.3s; }
+
+/* ========== GAME 3: SORTING ========== */
+.sort-area {
+	display:flex; flex-direction:column; align-items:center; gap:16px;
+	width:100%; max-width:480px; margin:8px 0;
+}
+.sort-cars {
+	display:flex; gap:14px; flex-wrap:wrap; justify-content:center;
+}
+.sort-car-el {
+	width:76px; height:76px; border-radius:16px; display:flex;
+	align-items:center; justify-content:center; font-size:2.6em;
+	cursor:pointer; transition:0.2s; box-shadow:0 3px 12px rgba(0,0,0,0.15);
+}
+.sort-car-el:active { transform:scale(0.9); }
+.sort-car-el.active { transform:scale(1.12); box-shadow:0 0 25px rgba(255,215,0,0.5); }
+.sort-spots {
+	display:flex; gap:10px; flex-wrap:wrap; justify-content:center;
+}
+.sort-spot {
+	width:85px; height:95px; border-radius:16px; display:flex;
+	flex-direction:column; align-items:center; justify-content:center;
+	gap:3px; font-size:1.6em; cursor:pointer; transition:0.2s;
+	border:3px dashed rgba(255,255,255,0.5); color:white; font-weight:bold;
+	text-shadow:0 1px 3px rgba(0,0,0,0.3);
+}
+.sort-spot:active { transform:scale(0.95); }
+.sort-spot.done { border-style:solid; }
+
+/* ========== COMMON ========== */
+.action-btn {
+	padding:12px 36px; border:none; border-radius:16px;
+	font-size:1.2em; font-weight:bold; color:white; cursor:pointer;
+	background:linear-gradient(135deg,#e91e63,#ad1457);
+	box-shadow:0 4px 15px rgba(233,30,99,0.4); transition:0.2s;
+	margin-top:10px;
+}
+.action-btn:active { transform:scale(0.95); }
+.action-btn.green { background:linear-gradient(135deg,#4caf50,#2e7d32); box-shadow:0 4px 15px rgba(76,175,80,0.4); }
+.action-btn.purple { background:linear-gradient(135deg,#9c27b0,#6a1b9a); box-shadow:0 4px 15px rgba(156,39,176,0.4); }
+.msg { font-size:1.3em; color:#4a148c; font-weight:bold; text-align:center; margin:5px 0; }
+.stars { font-size:1.6em; letter-spacing:5px; margin:4px 0; }
+
+/* ========== CELEBRATION ========== */
+.celebration {
+	position:fixed; top:0; left:0; width:100%; height:100%;
+	pointer-events:none; z-index:100; overflow:hidden;
+}
+.confetti {
+	position:absolute; width:10px; height:10px; border-radius:50%;
+	animation:fall 2.5s ease-out forwards;
+}
+@keyframes fall {
+	0% { opacity:1; transform:translateY(-20px) rotate(0deg); }
+	100% { opacity:0; transform:translateY(100vh) rotate(720deg); }
+}
+@keyframes shk {
+	0%,100% { transform:translateX(0); }
+	25% { transform:translateX(-8px); }
+	75% { transform:translateX(8px); }
+}
+
+/* ========== MODAL ========== */
+.modal-overlay {
+	display:none; position:fixed; inset:0; background:rgba(0,0,0,0.4);
+	z-index:200; align-items:center; justify-content:center; padding:20px;
+}
+.modal-overlay.show { display:flex; }
+.modal-box {
+	background:white; border-radius:24px; padding:28px 24px; max-width:420px;
+	width:100%; box-shadow:0 10px 40px rgba(0,0,0,0.2);
+	animation:modalIn 0.25s ease; max-height:85vh; overflow-y:auto;
+}
+@keyframes modalIn {
+	0% { transform:scale(0.85); opacity:0; }
+	100% { transform:scale(1); opacity:1; }
+}
+.modal-box h2 { font-size:1.4em; color:#6a1b9a; text-align:center; margin-bottom:10px; }
+.modal-box p { font-size:1.05em; color:#333; line-height:1.7; margin:5px 0; }
+.modal-box .close-btn {
+	margin-top:14px; padding:10px 36px; border:none; border-radius:14px;
+	font-size:1.1em; font-weight:bold; color:white; cursor:pointer;
+	background:linear-gradient(135deg,#9c27b0,#6a1b9a);
+	box-shadow:0 3px 12px rgba(156,39,176,0.3);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width:420px) {
+	.home-title { font-size:1.8em; }
+	.reflection-box .text { font-size:1.6em; }
+	.producer-box { font-size:1.2em; }
+	.mem-card { font-size:2em; }
+	.sort-car-el { width:65px; height:65px; font-size:2.2em; }
+	.sort-spot { width:72px; height:82px; font-size:1.4em; }
+	.count-item { width:65px; height:65px; font-size:2.4em; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========== HOMEPAGE ========== -->
+<div id="home" class="screen active home">
+	<div class="home-title">👸🚗 車車與公主<br>遊戲樂園</div>
+	<div class="home-sub">✨ 中班小朋友一起玩 ✨</div>
+
+	<!-- ★ 心得放大區 ★ -->
+	<div class="reflection-box">
+		<div class="label">📝 這學期的心得</div>
+		<div class="text">
+			在這學期我學到<br>
+			<span class="highlight">怎放網站和網頁</span> 🎉
+		</div>
+	</div>
+
+	<!-- 製作人 -->
+	<div class="producer-box">👑 製作人：程郁華 81410315</div>
+
+	<!-- Menu -->
+	<div class="menu-btns">
+		<button class="menu-btn btn-pink" onclick="goGame('memory')">
+			<span class="emoji">🧠</span>
+			<div class="txt">車車記憶翻牌<div class="desc">找到一樣的車車和公主圖案</div></div>
+		</button>
+		<button class="menu-btn btn-purple" onclick="goGame('counting')">
+			<span class="emoji">🔢</span>
+			<div class="txt">公主數數車車<div class="desc">數一數有幾輛車車？</div></div>
+		</button>
+		<button class="menu-btn btn-blue" onclick="goGame('sorting')">
+			<span class="emoji">🎨</span>
+			<div class="txt">車車顏色配對<div class="desc">幫車車停到對的顏色車位</div></div>
+		</button>
+	</div>
+	<div style="margin-top:10px; font-size:0.85em; color:#9c27b0;">💖 三個遊戲等你來挑戰！玩完記得填心得喔～</div>
+</div>
+
+<!-- ========== GAME 1: MEMORY ========== -->
+<div id="memScreen" class="screen">
+	<div class="top-bar">
+		<button class="back-btn" onclick="goHome()">⬅ 返回</button>
+		<span class="game-title">🧠 車車記憶翻牌</span>
+		<div style="display:flex;align-items:center;gap:6px;">
+			<button class="help-btn" onclick="showHelp('mem')">📖</button>
+			<span class="score-display" id="memScore">✅ 0/6</span>
+		</div>
+	</div>
+	<div class="guide">
+		<span class="icon">👸</span>
+		<div class="speech" id="memGuide">翻開兩張一樣的卡片，就可以配對成功喔！</div>
+	</div>
+	<div class="game-area">
+		<div class="mem-grid" id="memGrid"></div>
+		<div id="memResult" style="min-height:36px;"></div>
+		<button class="action-btn purple" id="memReplay" style="display:none;" onclick="initMem()">再玩一次 🔄</button>
+	</div>
+</div>
+
+<!-- ========== GAME 2: COUNTING ========== -->
+<div id="cntScreen" class="screen">
+	<div class="top-bar">
+		<button class="back-btn" onclick="goHome()">⬅ 返回</button>
+		<span class="game-title">🔢 公主數數車車</span>
+		<div style="display:flex;align-items:center;gap:6px;">
+			<button class="help-btn" onclick="showHelp('cnt')">📖</button>
+			<span class="score-display" id="cntScore">⭐ 0</span>
+		</div>
+	</div>
+	<div class="guide">
+		<span class="icon">👸</span>
+		<div class="speech" id="cntGuide">公主問：有幾輛車車呢？數一數再回答！</div>
+	</div>
+	<div class="game-area">
+		<div class="count-grid" id="cntGrid"></div>
+		<div class="count-opts" id="cntOpts"></div>
+		<div id="cntResult" style="min-height:40px;"></div>
+		<button class="action-btn green" id="cntNext" style="display:none;" onclick="nextCnt()">下一關 ➡️</button>
+	</div>
+</div>
+
+<!-- ========== GAME 3: SORTING ========== -->
+<div id="srtScreen" class="screen">
+	<div class="top-bar">
+		<button class="back-btn" onclick="goHome()">⬅ 返回</button>
+		<span class="game-title">🎨 車車顏色配對</span>
+		<div style="display:flex;align-items:center;gap:6px;">
+			<button class="help-btn" onclick="showHelp('srt')">📖</button>
+			<span class="score-display" id="srtScore">✅ 0/4</span>
+		</div>
+	</div>
+	<div class="guide">
+		<span class="icon">👸</span>
+		<div class="speech" id="srtGuide">公主說：幫車車找到一樣顏色的停車位！</div>
+	</div>
+	<div class="game-area">
+		<div class="sort-area">
+			<div class="sort-cars" id="srtCars"></div>
+			<div style="font-size:1.3em;">⬇️ 停到對的顏色 ⬇️</div>
+			<div class="sort-spots" id="srtSpots"></div>
+		</div>
+		<div id="srtResult" style="min-height:36px;"></div>
+		<button class="action-btn purple" id="srtReplay" style="display:none;" onclick="initSrt()">再玩一次 🔄</button>
+	</div>
+</div>
+
+<!-- Celebration container -->
+<div class="celebration" id="celebration"></div>
+
+<!-- Help modal -->
+<div class="modal-overlay" id="helpModal" onclick="closeHelp()">
+	<div class="modal-box" onclick="event.stopPropagation()">
+		<h2 id="helpTitle">遊戲說明</h2>
+		<div id="helpContent"></div>
+		<button class="close-btn" onclick="closeHelp()">知道了 👍</button>
+	</div>
+</div>
+
+<script>
+// ===================== NAVIGATION =====================
+function goHome() {
+	document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+	document.getElementById('home').classList.add('active');
+}
+function goGame(id) {
+	document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+	if (id === 'memory') { document.getElementById('memScreen').classList.add('active'); initMem(); }
+	else if (id === 'counting') { document.getElementById('cntScreen').classList.add('active'); initCnt(); }
+	else if (id === 'sorting') { document.getElementById('srtScreen').classList.add('active'); initSrt(); }
+}
+
+function shuffle(a) {
+	for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+	return a;
+}
+
+// ===================== SOUND =====================
+function sfx(t) {
+	try {
+		const c = new (window.AudioContext || window.webkitAudioContext)();
+		const o = c.createOscillator(); const g = c.createGain();
+		o.connect(g); g.connect(c.destination); g.gain.value = 0.12;
+		if (t === 'ok') {
+			o.frequency.setValueAtTime(523, c.currentTime);
+			o.frequency.setValueAtTime(659, c.currentTime + 0.08);
+			o.frequency.setValueAtTime(784, c.currentTime + 0.16);
+			g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.35);
+			o.start(c.currentTime); o.stop(c.currentTime + 0.35);
+		} else if (t === 'no') {
+			o.frequency.setValueAtTime(300, c.currentTime);
+			o.frequency.setValueAtTime(250, c.currentTime + 0.12);
+			g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.25);
+			o.start(c.currentTime); o.stop(c.currentTime + 0.25);
+		} else if (t === 'flip') {
+			o.frequency.setValueAtTime(800, c.currentTime);
+			g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + 0.06);
+			o.start(c.currentTime); o.stop(c.currentTime + 0.06);
+		} else if (t === 'win') {
+			[523,587,659,784].forEach((f,i) => {
+				const o2 = c.createOscillator(); const g2 = c.createGain();
+				o2.connect(g2); g2.connect(c.destination); g2.gain.value = 0.1;
+				o2.frequency.setValueAtTime(f, c.currentTime + i * 0.12);
+				g2.gain.exponentialRampToValueAtTime(0.001, c.currentTime + i * 0.12 + 0.2);
+				o2.start(c.currentTime + i * 0.12); o2.stop(c.currentTime + i * 0.12 + 0.2);
+			});
+		}
+	} catch(e) {}
+}
+
+// ===================== CELEBRATE =====================
+function celebrate() {
+	const el = document.getElementById('celebration');
+	el.innerHTML = '';
+	const colors = ['#e91e63','#ff9800','#ffeb3b','#4caf50','#2196f3','#9c27b0','#ff5722','#00bcd4'];
+	for (let i = 0; i < 50; i++) {
+		const d = document.createElement('div');
+		d.className = 'confetti';
+		d.style.left = Math.random() * 100 + '%';
+		d.style.top = '-10px';
+		d.style.background = colors[Math.floor(Math.random() * colors.length)];
+		d.style.width = (6 + Math.random() * 12) + 'px';
+		d.style.height = (6 + Math.random() * 12) + 'px';
+		d.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+		d.style.animationDuration = (1.5 + Math.random() * 1.5) + 's';
+		d.style.animationDelay = Math.random() * 0.5 + 's';
+		el.appendChild(d);
+	}
+	setTimeout(() => el.innerHTML = '', 3000);
+}
+
+// ===================== MESSAGES =====================
+const msgsOk = [
+	'太棒了！你好厲害！🎉', '哇！答對了！你好聰明！⭐',
+	'好棒棒！公主幫你拍拍手！👏', '答對了！你真是小天才！🌟',
+	'好厲害！車車也為你開心！🚗'
+];
+const msgsNo = [
+	'再試一次喔！加油！💪', '沒關係，再想想看～🤔',
+	'公主說再試一次就會成功！👸'
+];
+const msgsWin = [
+	'全部答對了！公主送你皇冠！👑', '太棒了！你是冠軍！🏆',
+	'完美過關！公主為你跳舞！💃', '好厲害！大家幫你鼓掌！👏👏👏'
+];
+function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+
+// ===================== HELP =====================
+const helps = {
+	mem: {
+		title: '🧠 車車記憶翻牌',
+		content: '<p>👸 公主說：「找到一樣的卡片！」</p><p>🃏 點選卡片把它翻開，看看是什麼圖案</p><p>🔍 再翻開另一張卡片</p><p>✅ 兩張圖案一樣就配對成功！</p><p>🎯 配對 6 組就過關囉！</p>'
+	},
+	cnt: {
+		title: '🔢 公主數數車車',
+		content: '<p>👸 公主會問：「有幾輛車車？」</p><p>🚗 先點選每一輛車車數一遍（車車會亮起來）</p><p>🔢 然後點選下面正確的數字回答</p><p>⭐ 答對就可以得到一顆星星！</p><p>🎯 一共 5 關，全部過關就贏了！</p>'
+	},
+	srt: {
+		title: '🎨 車車顏色配對',
+		content: '<p>👸 公主說：「幫車車找到對的顏色！」</p><p>🚗 先點選一輛車車（它會發光）</p><p>🏁 再點選一樣顏色的停車位</p><p>✅ 答對車車就會開進停車位</p><p>🎯 把 4 輛車車都停好就過關！</p>'
+	}
+};
+function showHelp(g) {
+	const h = helps[g];
+	document.getElementById('helpTitle').textContent = h.title;
+	document.getElementById('helpContent').innerHTML = h.content;
+	document.getElementById('helpModal').classList.add('show');
+}
+function closeHelp() { document.getElementById('helpModal').classList.remove('show'); }
+
+// ===================== GAME 1: MEMORY =====================
+const memImgs = ['🚗','🚕','🚙','👸','👑','🏰'];
+let memSt = { cards:[], flipped:[], matched:new Set(), locked:false, done:0 };
+
+function initMem() {
+	memSt = { cards:[], flipped:[], matched:new Set(), locked:false, done:0 };
+	let d = [];
+	memImgs.forEach((_,i) => { d.push(i); d.push(i); });
+	shuffle(d); memSt.cards = d;
+	document.getElementById('memScore').textContent = '✅ 0/6';
+	document.getElementById('memResult').innerHTML = '';
+	document.getElementById('memReplay').style.display = 'none';
+	document.getElementById('memGuide').textContent = '翻開兩張一樣的卡片，就可以配對成功喔！';
+	const g = document.getElementById('memGrid'); g.innerHTML = '';
+	d.forEach((_, idx) => {
+		const div = document.createElement('div');
+		div.className = 'mem-card';
+		div.innerHTML = `<span class="card-emoji">${memImgs[_]}</span>`;
+		div.addEventListener('click', () => flipMem(idx));
+		g.appendChild(div);
+	});
+}
+
+function flipMem(idx) {
+	if (memSt.locked || memSt.matched.has(idx) || memSt.flipped.includes(idx) || memSt.flipped.length >= 2) return;
+	const div = document.getElementById('memGrid').children[idx];
+	div.classList.add('flipped'); memSt.flipped.push(idx); sfx('flip');
+	if (memSt.flipped.length === 2) {
+		memSt.locked = true;
+		const [a, b] = memSt.flipped;
+		if (memSt.cards[a] === memSt.cards[b]) {
+			memSt.matched.add(a); memSt.matched.add(b);
+			memSt.done++;
+			document.getElementById('memScore').textContent = `✅ ${memSt.done}/6`;
+			div.classList.add('matched');
+			document.getElementById('memGrid').children[a].classList.add('matched');
+			document.getElementById('memGrid').children[b].classList.add('matched');
+			memSt.flipped = []; memSt.locked = false;
+			sfx('ok');
+			document.getElementById('memGuide').textContent = pick(msgsOk);
+			if (memSt.done === 6) {
+				document.getElementById('memGuide').textContent = pick(msgsWin);
+				document.getElementById('memResult').innerHTML = '<div class="msg">🎉 全部配對成功！你好棒！ 🎉</div>';
+				sfx('win'); celebrate();
+				document.getElementById('memReplay').style.display = 'block';
+			}
+		} else {
+			document.getElementById('memGuide').textContent = pick(msgsNo);
+			sfx('no');
+			setTimeout(() => {
+				document.getElementById('memGrid').children[a].classList.remove('flipped');
+				document.getElementById('memGrid').children[b].classList.remove('flipped');
+				memSt.flipped = []; memSt.locked = false;
+			}, 700);
+		}
+	}
+}
+
+// ===================== GAME 2: COUNTING =====================
+const carEmojis = ['🚗','🚕','🚙','🚌','🚓','🚑','🚐','🚎'];
+let cntSt = { items:[], ticked:new Set(), total:0, score:0, round:0 };
+
+function initCnt() {
+	cntSt = { items:[], ticked:new Set(), total:0, score:0, round:0 };
+	document.getElementById('cntScore').textContent = '⭐ 0';
+	document.getElementById('cntNext').style.display = 'none';
+	document.getElementById('cntResult').innerHTML = '';
+	document.getElementById('cntGuide').textContent = '公主問：有幾輛車車呢？數一數再回答！';
+	nextCnt();
+}
+
+function nextCnt() {
+	cntSt.round++; cntSt.ticked = new Set();
+	document.getElementById('cntNext').style.display = 'none';
+	document.getElementById('cntResult').innerHTML = '';
+	const total = 2 + Math.floor(Math.random() * 5); // 2-6
+	cntSt.total = total;
+	const items = [];
+	for (let i = 0; i < total; i++) items.push(carEmojis[Math.floor(Math.random() * carEmojis.length)]);
+	shuffle(items); cntSt.items = items;
+	const grid = document.getElementById('cntGrid'); grid.innerHTML = '';
+	items.forEach((e, i) => {
+		const d = document.createElement('div');
+		d.className = 'count-item'; d.textContent = e;
+		d.addEventListener('click', () => {
+			if (cntSt.ticked.has(i)) { cntSt.ticked.delete(i); d.classList.remove('ticked'); }
+			else { cntSt.ticked.add(i); d.classList.add('ticked'); }
+		});
+		grid.appendChild(d);
+	});
+	const opts = new Set(); opts.add(total);
+	while (opts.size < 3) { const n = total + (Math.floor(Math.random() * 5) - 2); if (n >= 1 && n <= 8) opts.add(n); }
+	const optDiv = document.getElementById('cntOpts'); optDiv.innerHTML = '';
+	shuffle([...opts]).forEach(n => {
+		const b = document.createElement('button');
+		b.className = 'count-opt'; b.textContent = n;
+		b.addEventListener('click', () => {
+			if (n === cntSt.total) {
+				cntSt.score++;
+				document.getElementById('cntScore').textContent = `⭐ ${cntSt.score}`;
+				b.classList.add('right');
+				document.getElementById('cntGuide').textContent = pick(msgsOk);
+				document.getElementById('cntResult').innerHTML = `<div class="msg">🎉 對！有 ${cntSt.total} 輛車車！ 🎉</div>`;
+				sfx('ok'); celebrate();
+				document.querySelectorAll('.count-opt').forEach(x => x.style.pointerEvents = 'none');
+				if (cntSt.round >= 5) {
+					document.getElementById('cntResult').innerHTML += `<div class="stars">${'⭐'.repeat(cntSt.score)}</div>`;
+					document.getElementById('cntGuide').textContent = pick(msgsWin);
+					sfx('win');
+					document.getElementById('cntNext').textContent = '再玩一次 🔄';
+					document.getElementById('cntNext').className = 'action-btn green';
+					document.getElementById('cntNext').onclick = () => initCnt();
+					document.getElementById('cntNext').style.display = 'block';
+				} else {
+					document.getElementById('cntNext').textContent = '下一關 ➡️';
+					document.getElementById('cntNext').className = 'action-btn green';
+					document.getElementById('cntNext').onclick = nextCnt;
+					document.getElementById('cntNext').style.display = 'block';
+				}
+			} else {
+				b.classList.add('wrong');
+				document.getElementById('cntGuide').textContent = pick(msgsNo);
+				sfx('no');
+				setTimeout(() => b.classList.remove('wrong'), 400);
+			}
+		});
+		optDiv.appendChild(b);
+	});
+}
+
+// ===================== GAME 3: SORTING =====================
+const srtColors = [
+	{ name:'紅色', color:'#e53935', emoji:'🚗' },
+	{ name:'藍色', color:'#1e88e5', emoji:'🚙' },
+	{ name:'黃色', color:'#fdd835', emoji:'🚕' },
+	{ name:'綠色', color:'#43a047', emoji:'🚌' }
+];
+let srtSt = { selected:null, placed:new Set(), order:[] };
+
+function initSrt() {
+	srtSt = { selected:null, placed:new Set(), order:[] };
+	document.getElementById('srtScore').textContent = '✅ 0/4';
+	document.getElementById('srtResult').innerHTML = '';
+	document.getElementById('srtReplay').style.display = 'none';
+	document.getElementById('srtGuide').textContent = '公主說：幫車車找到一樣顏色的停車位！';
+	const order = shuffle([0,1,2,3]); srtSt.order = order;
+	const carsDiv = document.getElementById('srtCars'); carsDiv.innerHTML = '';
+	order.forEach(i => {
+		const c = srtColors[i];
+		const d = document.createElement('div');
+		d.className = 'sort-car-el';
+		d.dataset.idx = i;
+		d.textContent = c.emoji;
+		d.style.background = '#fff';
+		d.style.border = `3px solid ${c.color}`;
+		d.addEventListener('click', () => {
+			if (srtSt.placed.has(i)) return;
+			document.querySelectorAll('.sort-car-el').forEach(x => x.classList.remove('active'));
+			d.classList.add('active'); srtSt.selected = i;
+			document.getElementById('srtGuide').textContent = `現在點選 ${c.name} 的停車位！`;
+		});
+		carsDiv.appendChild(d);
+	});
+	const spotsDiv = document.getElementById('srtSpots'); spotsDiv.innerHTML = '';
+	shuffle([0,1,2,3]).forEach(i => {
+		const c = srtColors[i];
+		const d = document.createElement('div');
+		d.className = 'sort-spot';
+		d.dataset.idx = i;
+		d.style.background = c.color;
+		d.innerHTML = `<span>🏁</span><span style="font-size:0.55em;">${c.name}</span>`;
+		d.addEventListener('click', () => {
+			if (srtSt.selected === null) {
+				document.getElementById('srtGuide').textContent = '先點選一輛車車吧！🚗';
+				return;
+			}
+			if (srtSt.placed.has(srtSt.selected)) return;
+			if (i === srtSt.selected) {
+				srtSt.placed.add(i);
+				document.getElementById('srtScore').textContent = `✅ ${srtSt.placed.size}/4`;
+				sfx('ok');
+				d.textContent = '';
+				d.innerHTML = `<span style="font-size:1.8em;">${srtColors[i].emoji}</span><span style="font-size:0.55em;">${srtColors[i].name}</span>`;
+				d.classList.add('done'); d.style.border = '3px solid white';
+				const cars = document.querySelectorAll('.sort-car-el');
+				for (const c of cars) { if (parseInt(c.dataset.idx) === i) { c.style.visibility = 'hidden'; break; } }
+				document.querySelectorAll('.sort-car-el').forEach(x => x.classList.remove('active'));
+				srtSt.selected = null;
+				if (srtSt.placed.size === 4) {
+					document.getElementById('srtGuide').textContent = pick(msgsWin);
+					document.getElementById('srtResult').innerHTML = '<div class="msg">🎉 所有車車都停好了！ 🎉</div>';
+					sfx('win'); celebrate();
+					document.getElementById('srtReplay').style.display = 'block';
+				} else {
+					document.getElementById('srtGuide').textContent = '太棒了！選下一輛車車吧！👸';
+				}
+			} else {
+				sfx('no');
+				document.getElementById('srtGuide').textContent = `這不是 ${srtColors[srtSt.selected].name} 的車位喔！再試試！🤔`;
+			}
+		});
+		spotsDiv.appendChild(d);
+	});
+}
+
+// ===================== INIT =====================
+// Home is shown by default
+</script>
+</body>
+</html>
